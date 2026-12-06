@@ -1,0 +1,22 @@
+name: 'Predeploy Guard'
+description: 'Zero-dependency pre-deploy audit for auth, payment webhooks, DB rules, leaked keys, and AI spend leaks.'
+inputs:
+  path:
+    description: 'Directory to scan'
+    required: false
+    default: '.'
+  format:
+    description: 'Output format (text, json, or sarif)'
+    required: false
+    default: 'text'
+  fail-on:
+    description: 'Minimum severity to fail CI (critical, high, medium, low, none)'
+    required: false
+    default: 'high'
+  ignore-rule:
+    description: 'Comma-separated rule IDs to ignore'
+    required: false
+    default: ''
+runs:
+  using: 'node20'
+  main: 'dist/cli.js'
