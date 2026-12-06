@@ -1,6 +1,7 @@
 import type { FileEntry, Finding, Rule } from '../types.js';
 import {
   AUTH_CHECK_PATTERNS,
+  RATE_LIMIT_PATTERNS,
   findMatch,
   hasAnyPattern,
   isCodeFile,
@@ -13,6 +14,17 @@ const NEXT_APP_API_ROUTE = /(^|\/)app\/api\/.*\/route\.(ts|js|mjs|cjs)$/i;
 const MUTATION_EXPORT = /export\s+(?:async\s+)?function\s+(POST|PUT|PATCH|DELETE)\b/;
 const PUBLIC_ALLOWLIST_PATH =
   /\/api\/(auth|login|signin|signup|register|logout|health|ping|public|contact|waitlist|newsletter)\b/i;
+const CAPTCHA_VERIFY_PATTERNS: readonly RegExp[] = [
+  /turnstile/i,
+  /recaptcha/i,
+  /hcaptcha/i,
+  /\bverifyCaptcha\b/i,
+];
+const DB_WRITE_PATTERNS: readonly RegExp[] = [
+  /\.(insert|update|upsert|delete|create|save)\s*\(/,
+  /\b(setDoc|addDoc|updateDoc|deleteDoc)\s*\(/,
+  /prisma\.[a-zA-Z_]+\.(create|update|upsert|delete)/,
+];
 
 export const authRules: Rule[] = [
   {
@@ -71,6 +83,13 @@ export const authRules: Rule[] = [
         return [];
       }
       if (hasAnyPattern(file.content, AUTH_CHECK_PATTERNS)) {
+        return [];
+      }
+      const hasAbuseProtection =
+        hasAnyPattern(file.content, RATE_LIMIT_PATTERNS) ||
+        hasAnyPattern(file.content, CAPTCHA_VERIFY_PATTERNS);
+      const writesDatabase = hasAnyPattern(file.content, DB_WRITE_PATTERNS);
+      if (hasAbuseProtection && !writesDatabase) {
         return [];
       }
       const match = findMatch(file.lines, [MUTATION_EXPORT]);
