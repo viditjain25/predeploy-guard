@@ -104,8 +104,7 @@ export const AUTH_CHECK_PATTERNS: readonly RegExp[] = [
 ];
 
 export const RATE_LIMIT_PATTERNS: readonly RegExp[] = [
-  /\bratelimit\b/i,
-  /\brate_limit/i,
+  /rate[-_]?limit/i,
   /\blimiter\b/i,
   /@upstash\/ratelimit/,
   /\bslowapi\b/i,

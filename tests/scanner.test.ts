@@ -241,6 +241,20 @@ describe('scanDirectory — safe negative cases (no false positives)', () => {
     const result = scanDirectory({ targetDir: repoRoot });
     expect(result.findings).toEqual([]);
   });
+
+  test('does not false-positive on rate-limited stateless POST analyze routes', () => {
+    const dir = createTempRepo({
+      'app/api/analyze-text/route.ts': `
+        export async function POST(req: Request) {
+          const rl = await checkAnalyzeRateLimit('1.2.3.4');
+          if (!rl.allowed) return Response.json({ error: 'rate limit' }, { status: 429 });
+          return Response.json({ tokens: [] });
+        }
+      `,
+    });
+    const result = scanDirectory({ targetDir: dir });
+    expect(result.findings).toEqual([]);
+  });
 });
 
 describe('SARIF and CLI helpers', () => {
